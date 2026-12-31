@@ -428,7 +428,7 @@ async function loadNotes(){
 async function saveNote(note){
   if (FIREBASE_CONFIG){
     const {fs, notes} = await connect();
-    return fs.addDoc(notes, {...note, approved:false});   // hidden until you approve it
+    return fs.addDoc(notes, {...note, approved:true});   // published immediately
   }
   const all = await loadNotes();
   localStorage.setItem(KEY, JSON.stringify([...all, note].slice(-60)));
@@ -450,12 +450,12 @@ $('pin').addEventListener('submit', async e => {
   if (!text) return;
   try {
     await saveNote({text, name:$('who').value.trim(), color:e.target.elements.color.value, at:Date.now()});
-    $('msg').value = ''; $('status').textContent = FIREBASE_CONFIG ? 'Thank you! Your note will appear once it is approved.' : 'Pinned. Saved only in this browser for now.';
+    $('msg').value = ''; $('status').textContent = FIREBASE_CONFIG ? 'Thank you! Your note is on the board.' : 'Pinned. Saved only in this browser for now.';
     renderNotes();
   } catch { $('status').textContent = 'Could not save your note. Please try again later.'; }
 });
 $('s-board').addEventListener('click', renderNotes);
-if (FIREBASE_CONFIG) $('status').textContent = 'Notes appear after approval.';
+if (FIREBASE_CONFIG) $('status').textContent = 'Notes are public for all visitors.';
 
 /* ===== Rain sound: pink noise through a lowpass, off by default ===== */
 let audio, vol, rainBuffer, raining = false, pause;
